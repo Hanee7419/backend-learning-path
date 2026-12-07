@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveToken demo</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5f6b76; --line:#e3e7eb; --accent:#0b7a5b; --accent-soft:#e6f3ee; --warn:#b5560a; --warn-soft:#fff4e5; --bg:#f6f8f9; --wa:#e7fbe0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 16px 0; max-width:1000px; margin:0 auto; }
+  header h1 { font-size:20px; margin:0; }
+  header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+  .tabs { display:flex; gap:6px; max-width:1000px; margin:12px auto 0; padding:0 16px; }
+  .tabs button { flex:1; padding:11px; border:1px solid var(--line); background:#fff; border-radius:10px; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; }
+  .tabs button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  main { max-width:1000px; margin:0 auto; padding:14px 16px 40px; display:grid; grid-template-columns:1fr 360px; gap:16px; }
+  @media (min-width:900px) { .tabs { display:none; } }
+  @media (max-width:899px) { main { grid-template-columns:1fr; } .pane { display:none; } .pane.on { display:block; } }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:12px; margin:0 0 10px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  input { font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; width:100%; margin-bottom:8px; }
+  button.b { font:inherit; padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button.big { font-size:20px; padding:16px; width:100%; }
+  button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .serving { text-align:center; }
+  .num { font-size:58px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; }
+  .stats { display:flex; justify-content:center; gap:18px; color:var(--muted); font-size:13px; margin:4px 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:8px 4px; border-bottom:1px solid var(--line); }
+  tr.sel td { background:var(--accent-soft); }
+  .tag { font-size:11px; padding:2px 8px; border-radius:999px; background:#eef2f5; white-space:nowrap; }
+  .tag.IN_CONSULT { background:var(--accent); color:#fff; }
+  .tag.SKIPPED { background:var(--warn-soft); color:var(--warn); }
+  .tag.DONE, .tag.CANCELLED { color:var(--muted); }
+  .mini { font-size:12px; padding:4px 8px; }
+  .err { color:#b42318; font-size:13px; min-height:18px; margin-top:6px; }
+  .note { font-size:12px; color:var(--muted); }
+  /* phone */
+  .phone { background:#111; border-radius:34px; padding:12px; max-width:360px; margin:0 auto; }
+  .screen { background:var(--bg); border-radius:24px; padding:16px 14px; min-height:540px; }
+  .who { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+  .who button { font-size:12px; padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .who button.on { background:var(--ink); color:#fff; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:10px; text-align:center; }
+  .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .te { display:block; text-transform:none; letter-spacing:0; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grid2 .card { margin-top:10px; }
+  .mid { font-size:30px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .banner { border-radius:12px; padding:12px; margin-top:10px; font-weight:600; text-align:center; font-size:14px; }
+  .turn { background:var(--accent); color:#fff; font-size:17px; }
+  .near { background:var(--warn-soft); color:var(--warn); border:1px solid #f3d2a8; }
+  .info { background:#eef2f5; color:var(--muted); }
+  .wa { background:var(--wa); border-radius:10px; padding:9px 11px; margin-top:8px; font-size:13px; white-space:pre-line; text-align:left; }
+  .wa small { display:block; color:var(--muted); margin-top:4px; font-size:11px; }
+  .empty { color:var(--muted); text-align:center; padding:40px 10px; font-size:14px; }
+  .live { font-size:11px; color:var(--accent); text-align:center; margin-top:10px; }
+  .live:before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:5px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LiveToken · clinic queue demo</h1>
+  <p>Dr. Rao, Sri Sai Clinic. Demo speed: <b>1 second = 1 minute</b>, so wait times change quickly. Everything runs in this page; no messages are really sent.</p>
+</header>
+
+<div class="tabs">
+  <button class="on" data-pane="recPane">Reception</button>
+  <button data-pane="phonePane">Patient's phone</button>
+</div>
+
+<main>
+  <section class="pane on" id="recPane">
+    <div class="panel serving">
+      <h2>Now serving</h2>
+      <div class="num" id="nowServing">–</div>
+      <div class="stats">
+        <span><b id="waitingCount">0</b> waiting</span>
+        <span>avg <b id="avgMin">6.0</b> min</span>
+        <span><b id="doneCount">0</b> seen</span>
+      </div>
+      <button class="b primary big" id="nextBtn">Next patient ▶</button>
+      <div class="row" style="margin-top:8px">
+        <button class="b" id="pauseBtn">Pause</button>
+        <button class="b" id="doubleBtn" title="Simulates a stale screen pressing Next">Double-tap test</button>
+      </div>
+      <div class="err" id="nextErr"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Add patient</h2>
+      <form id="addForm">
+        <input id="pName" placeholder="Patient name" maxlength="60" required>
+        <input id="pPhone" inputmode="tel" placeholder="Mobile number (optional)">
+        <button class="b primary" style="width:100%">Give token</button>
+      </form>
+      <div class="err" id="addErr"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Today's tokens</h2>
+      <table><tbody id="rows"></tbody></table>
+      <p class="note">Tap a row to see that patient's phone.</p>
+    </div>
+  </section>
+
+  <section class="pane" id="phonePane">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+    <p class="note" style="text-align:center">Each patient sees only their own token. Switch patients above the screen.</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const SPEED = 60;            // 1 real second = 60 simulated seconds
+  const ALPHA = 0.3, MIN_S = 30, MAX_S = 3600, NEAR = 3;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const simNow = () => Date.now() * SPEED / 1000; // simulated seconds
+
+  const q = { status:'OPEN', next:1, current:null, calledAt:null, avg:360, done:0, tokens:[] };
+  let selected = null;
+
+  // ---- same rules as the Java code (QueueService, WaitTimeEstimator)
+  function normPhone(raw) {
+    if (!raw || !raw.trim()) return null;
+    let d = raw.replace(/[\s\-()]/g, '').replace(/^\+/, '');
+    if (!/^\d+$/.test(d)) throw new Error('Phone number can contain only digits');
+    if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+    else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+    if (d.length !== 10 || !'6789'.includes(d[0])) throw new Error('Enter a valid 10-digit Indian mobile number');
+    return '+91' + d;
+  }
+  const waiting = () => q.tokens.filter(t => t.status === 'WAITING');
+  function view(t) {
+    const ahead = waiting().filter(w => w.number < t.number).length;
+    const inside = q.current != null;
+    const elapsed = inside ? simNow() - q.calledAt : 0;
+    const rem = inside ? Math.max(q.avg - elapsed, q.avg * 0.1) : 0;
+    const secs = rem + ahead * q.avg;
+    return { ahead, minutes: Math.ceil(secs / 60) };
+  }
+  function msg(t, text) { if (t.phone) t.messages.push({ text, at: new Date() }); }
+  function nearAlerts() {
+    waiting().forEach(t => {
+      if (t.nearSent) return;
+      const v = view(t);
+      if (v.ahead <= NEAR) {
+        msg(t, `Token ${t.number}: your turn is coming soon. ${v.ahead} patients ahead, about ${v.minutes} min. Please be ready.\nటోకెన్ ${t.number}: మీ వంతు దగ్గరలో ఉంది.`);
+        t.nearSent = true;
+      }
+    });
+  }
+
+  function issue(name, rawPhone) {
+    const phone = normPhone(rawPhone);
+    const t = { number: q.next++, name: name.trim(), phone, status:'WAITING', nearSent:false, messages:[] };
+    q.tokens.push(t);
+    const v = view(t);
+    msg(t, `Sri Sai Clinic: Your token number is ${t.number}. ${v.ahead} patients ahead of you, about ${v.minutes} min wait.\nమీ టోకెన్ నంబర్ ${t.number}. మీ ముందు ${v.ahead} మంది ఉన్నారు.`);
+    if (v.ahead <= NEAR) t.nearSent = true;
+    return t;
+  }
+
+  function callNext(expected) {
+    if (q.status !== 'OPEN') throw new Error('Queue is paused');
+    if (q.current !== expected) throw new Error('409 Conflict: queue already moved on. Now serving ' + q.current + '. No patient was skipped.');
+    const now = simNow();
+    if (q.current != null) {
+      const cur = q.tokens.find(t => t.number === q.current);
+      cur.status = 'DONE';
+      const sample = now - q.calledAt;
+      if (sample >= MIN_S && sample <= MAX_S) q.avg = ALPHA * sample + (1 - ALPHA) * q.avg;
+      q.done++;
+    }
+    const nxt = waiting()[0];
+    if (nxt) {
+      nxt.status = 'IN_CONSULT'; q.current = nxt.number; q.calledAt = now;
+      msg(nxt, `Token ${nxt.number}: it's your turn now. Please go in to see Dr. Rao.\nటోకెన్ ${nxt.number}: మీ వంతు వచ్చింది.`);
+    } else { q.current = null; q.calledAt = null; }
+    nearAlerts();
+  }
+
+  // ---- reception UI
+  function renderReception() {
+    $('nowServing').textContent = q.current ?? '–';
+    $('waitingCount').textContent = waiting().length;
+    $('avgMin').textContent = (q.avg / 60).toFixed(1);
+    $('doneCount').textContent = q.done;
+    $('pauseBtn').textContent = q.status === 'PAUSED' ? 'Resume' : 'Pause';
+    $('nextBtn').disabled = q.status !== 'OPEN';
+    $('rows').innerHTML = q.tokens.slice().reverse().map(t => `
+      <tr data-n="${t.number}" class="${t.number === selected ? 'sel' : ''}" style="cursor:pointer">
+        <td><b>${t.number}</b></td>
+        <td>${esc(t.name)}<br><span class="note">${t.phone ? esc(t.phone) : 'no phone'}</span></td>
+        <td><span class="tag ${t.status}">${t.status.replace('_',' ').toLowerCase()}</span></td>
+        <td style="text-align:right">${t.status === 'WAITING' ? `<button class="b mini" data-skip="${t.number}">Skip</button>` : ''}${t.status === 'SKIPPED' ? `<button class="b mini" data-back="${t.number}">Put back</button>` : ''}</td>
+      </tr>`).join('') || '<tr><td class="note">No patients yet. Add one above.</td></tr>';
+  }
+
+  // ---- patient phone UI
+  function renderPhone() {
+    const s = $('screen');
+    if (!q.tokens.length) { s.innerHTML = '<div class="empty">Add a patient at reception to see their phone here.</div>'; return; }
+    if (!q.tokens.some(t => t.number === selected)) selected = q.tokens[q.tokens.length - 1].number;
+    const t = q.tokens.find(x => x.number === selected);
+    const who = `<div class="who">${q.tokens.map(x => `<button data-who="${x.number}" class="${x.number === selected ? 'on' : ''}">#${x.number} ${esc(x.name.split(' ')[0])}</button>`).join('')}</div>`;
+    const w = t.status === 'WAITING';
+    const v = view(t);
+    let banner = '';
+    if (t.status === 'IN_CONSULT') banner = '<div class="banner turn">It\'s your turn. Please go in.<br>మీ వంతు వచ్చింది</div>';
+    else if (t.status === 'DONE') banner = '<div class="banner info">Consultation complete. Get well soon!</div>';
+    else if (t.status === 'SKIPPED') banner = '<div class="banner near">You missed your turn. Please speak to the reception desk.</div>';
+    else if (q.status === 'PAUSED') banner = '<div class="banner near">The doctor is on a short break. The queue will resume soon.</div>';
+    else if (w && v.ahead <= NEAR) banner = '<div class="banner near">Your turn is near. Please stay close.<br>మీ వంతు దగ్గరలో ఉంది</div>';
+
+    const msgs = t.phone
+      ? t.messages.slice().reverse().map(m => `<div class="wa">${esc(m.text)}<small>WhatsApp · ${m.at.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'})}</small></div>`).join('')
+      : '<div class="note" style="margin-top:8px">No phone number given, so no WhatsApp messages. The receptionist can print or share the link.</div>';
+
+    s.innerHTML = who + `
+      <div class="note">Sri Sai Clinic</div><div style="font-weight:600">Dr. Rao</div>
+      ${banner}
+      <div class="card"><div class="lbl">Your token <span class="te">మీ టోకెన్</span></div>
+        <div class="num">${t.number}</div><div class="note">Hello ${esc(t.name.split(' ')[0])}</div></div>
+      ${w ? `<div class="grid2">
+        <div class="card"><div class="lbl">Now serving<span class="te">ప్రస్తుతం</span></div><div class="mid">${q.current ?? '–'}</div></div>
+        <div class="card"><div class="lbl">Ahead of you<span class="te">మీ ముందు</span></div><div class="mid">${v.ahead}</div></div></div>
+        <div class="card"><div class="lbl">Estimated wait<span class="te">సుమారు నిరీక్షణ సమయం</span></div>
+        <div class="mid">${v.minutes <= 1 ? 'Any moment' : '~' + v.minutes + ' min'}</div></div>` : ''}
+      <div class="live">Live</div>
+      <div style="margin-top:12px"><div class="lbl" style="text-align:left">WhatsApp messages</div>${msgs}</div>`;
+  }
+
+  const render = () => { renderReception(); renderPhone(); };
+
+  // ---- events
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showPane(b.dataset.pane));
+  function showPane(id) {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.pane === id));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === id));
+  }
+
+  $('addForm').onsubmit = e => {
+    e.preventDefault(); $('addErr').textContent = '';
+    try { const t = issue($('pName').value, $('pPhone').value); selected = t.number; $('pName').value = ''; $('pPhone').value = ''; render(); }
+    catch (err) { $('addErr').textContent = err.message; }
+  };
+  $('nextBtn').onclick = () => {
+    $('nextErr').textContent = '';
+    try { callNext(q.current); render(); } catch (err) { $('nextErr').textContent = err.message; }
+  };
+  $('doubleBtn').onclick = () => {
+    // Two presses from a screen that both show the same "now serving".
+    $('nextErr').textContent = '';
+    const shown = q.current;
+    try { callNext(shown); } catch (err) { $('nextErr').textContent = err.message; render(); return; }
+    try { callNext(shown); } catch (err) { $('nextErr').textContent = 'Second tap → ' + err.message; }
+    render();
+  };
+  $('pauseBtn').onclick = () => { q.status = q.status === 'PAUSED' ? 'OPEN' : 'PAUSED'; render(); };
+  $('rows').onclick = e => {
+    const skip = e.target.dataset.skip, back = e.target.dataset.back;
+    if (skip) { q.tokens.find(t => t.number === +skip).status = 'SKIPPED'; nearAlerts(); render(); return; }
+    if (back) { q.tokens.find(t => t.number === +back).status = 'WAITING'; render(); return; }
+    const tr = e.target.closest('tr[data-n]');
+    if (tr) { selected = +tr.dataset.n; render(); if (window.innerWidth < 900) showPane('phonePane'); }
+  };
+  $('screen').onclick = e => { const n = e.target.dataset.who; if (n) { selected = +n; renderPhone(); } };
+
+  // Seed a few patients so the demo isn't empty.
+  issue('Lakshmi Devi', '9876543210');
+  issue('Ravi Kumar', '');
+  issue('Anitha Reddy', '9123456780');
+  issue('Suresh Babu', '9988776655');
+  issue('Padma Rani', '9000012345');
+  selected = 5;
+  render();
+  setInterval(renderPhone, 1000); // the patient's estimate ticks down live
+})();
+</script>
+</body>
+</html>

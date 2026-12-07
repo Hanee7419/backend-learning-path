@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Daily</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one story at a time, like flipping a stack of night-edition cards. Story-style progress bar on top,
+   a generated "signal" artwork per story, streak + XP to pull you back tomorrow. Single dark world by choice. */
+:root {
+  --bg: #0a0c16;
+  --card: #131729;
+  --ink: #f2f3fa;
+  --muted: #9aa0bd;
+  --line: #262b45;
+  --accent: #ffd23f;
+  --s-top: #6f8bff; --s-models: #b57bff; --s-tools: #ff5c7a; --s-dev: #2fe0a8; --s-money: #ffc23d; --s-india: #ff8a3d;
+  --display: "Anybody", "Arial Narrow", Arial, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--body); -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(1200px 600px at 80% -10%, #1b2150 0%, transparent 60%), radial-gradient(800px 500px at -10% 110%, #2a1240 0%, transparent 60%);
+  background-attachment: fixed; }
+a { color: var(--accent); }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.app { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; display: grid; gap: 14px; }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font: 900 26px/1 var(--display); font-stretch: 140%; letter-spacing: -0.01em; margin: 0; text-transform: uppercase; }
+.brand i { font-style: normal; color: var(--accent); }
+.stats { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line);
+  font: 700 13px/1 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill svg { width: 15px; height: 15px; }
+.pill.streak { color: #ff9b42; }
+.pill.xp { color: var(--accent); }
+select.ed { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; font: 500 13px var(--mono); }
+
+/* story-style progress */
+.segs { display: flex; gap: 4px; }
+.seg { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; cursor: pointer; border: 0; padding: 0; }
+.seg span { display: block; height: 100%; width: 0; background: var(--c, var(--ink)); transition: width .35s ease; }
+.seg.done span { width: 100%; opacity: .55; }
+.seg.on span { width: 100%; }
+
+/* card */
+.stage { position: relative; min-height: 560px; touch-action: pan-y; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; display: grid;
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); animation: enter .38s cubic-bezier(.2,.8,.2,1); }
+.card.back { animation-name: enterBack; }
+@keyframes enter { from { opacity: 0; transform: translateX(40px) rotate(1.2deg); } to { opacity: 1; transform: none; } }
+@keyframes enterBack { from { opacity: 0; transform: translateX(-40px) rotate(-1.2deg); } to { opacity: 1; transform: none; } }
+.art { position: relative; height: 190px; background: #0d1020; }
+.art canvas { width: 100%; height: 100%; display: block; }
+.art .lab { position: absolute; left: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; }
+.tag { font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; padding: 6px 9px; border-radius: 6px; background: var(--c); color: #0a0c16; }
+.tag.ghost { background: rgba(10,12,22,.7); color: var(--ink); border: 1px solid rgba(255,255,255,.18); }
+.num { position: absolute; right: 16px; top: 8px; font: 900 64px/1 var(--display); font-stretch: 75%; color: rgba(255,255,255,.9); mix-blend-mode: overlay; font-variant-numeric: tabular-nums; }
+.body { padding: 22px 22px 20px; display: grid; gap: 14px; }
+.body h2 { font: 800 clamp(25px, 5vw, 34px)/1.08 var(--display); font-stretch: 112%; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.body p { margin: 0; max-width: 62ch; }
+.why { border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); padding: 10px 14px; border-radius: 0 10px 10px 0; font-size: 16px; }
+.why b { font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--c); display: block; margin-bottom: 5px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.src { font: 500 13px var(--mono); color: var(--muted); text-decoration: none; margin-right: auto; }
+.src:hover { color: var(--ink); text-decoration: underline; }
+.btn { border: 1px solid var(--line); background: transparent; border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 15px; cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
+.btn:hover { border-color: var(--ink); transform: translateY(-1px); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn.go { background: var(--accent); color: #0a0c16; border-color: var(--accent); }
+.btn.go:hover { filter: brightness(1.05); }
+.explain { white-space: pre-wrap; font-size: 16px; color: #d9dcf0; background: #0e1122; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; }
+
+/* cover */
+.cover .body { gap: 18px; padding-top: 26px; }
+.kicker { font: 700 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.cover h2 { font-size: clamp(30px, 6.4vw, 44px); }
+.secgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.secbtn { text-align: left; background: #0e1122; border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+.secbtn:hover { border-color: var(--c); }
+.secbtn b { font: 800 22px/1 var(--display); font-variant-numeric: tabular-nums; }
+.secbtn span { font-size: 13px; color: var(--muted); }
+.meta { font: 500 13px var(--mono); color: var(--muted); }
+
+/* done + quiz */
+.done h2 { font-size: clamp(30px, 6vw, 42px); }
+.big { display: flex; gap: 10px; flex-wrap: wrap; }
+.big div { flex: 1 1 120px; background: #0e1122; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.big b { display: block; font: 900 30px/1 var(--display); font-variant-numeric: tabular-nums; }
+.big span { font-size: 13px; color: var(--muted); }
+.q { display: grid; gap: 8px; background: #0e1122; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.q h3 { margin: 0; font: 700 17px/1.35 var(--body); }
+.opt { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 12px; cursor: pointer; font-size: 15px; }
+.opt:hover:not(:disabled) { border-color: var(--ink); }
+.opt.right { border-color: var(--s-dev); background: color-mix(in srgb, var(--s-dev) 18%, var(--card)); }
+.opt.wrong { border-color: var(--s-tools); background: color-mix(in srgb, var(--s-tools) 16%, var(--card)); }
+.q .ex { font-size: 14px; color: var(--muted); }
+
+/* list mode */
+.list { display: grid; gap: 10px; }
+.li { display: grid; grid-template-columns: 72px 1fr; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; cursor: pointer; text-align: left; }
+.li:hover { border-color: var(--c); }
+.li canvas { width: 72px; height: 72px; border-radius: 10px; display: block; }
+.li h3 { margin: 0 0 3px; font: 700 17px/1.25 var(--display); font-stretch: 105%; }
+.li .meta { font-size: 12px; }
+.li.read { opacity: .5; }
+
+.nav { display: flex; gap: 8px; align-items: center; }
+.nav .hint { margin: 0 auto; font: 500 12px var(--mono); color: var(--muted); text-align: center; }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.toggle button { border: 0; background: transparent; padding: 6px 12px; font: 700 12px var(--mono); cursor: pointer; color: var(--muted); }
+.toggle button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); opacity: 0; background: var(--accent); color: #0a0c16; font: 700 14px var(--mono);
+  padding: 9px 14px; border-radius: 999px; transition: .3s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+@media (max-width: 480px) { .stage { min-height: 0; } .num { font-size: 48px; } .nav .hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <h1 class="brand">AI<i>/</i>Daily</h1>
+    <div class="stats">
+      <span class="pill streak" id="streak" title="Days in a row you've read AI Daily"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 1.5s1 3.3-1.6 6.4C9.6 10.6 7 12.4 7 16a5 5 0 0 0 10 0c0-1.9-.8-3.2-1.6-4.1.1 1.6-.6 2.9-1.9 3.2.6-2.5.3-5.6-1-7.9 2.2.5 3.3 2 3.3 2s.4-4.6-2.3-7.7z"/></svg><span>0</span></span>
+      <span class="pill xp" id="xp" title="XP: 10 per story read, 20 per correct quiz answer">★ <span>0 XP</span></span>
+      <select class="ed" id="edition" aria-label="Choose edition"></select>
+      <span class="toggle" role="group" aria-label="View">
+        <button id="mDeck" aria-pressed="true">Cards</button><button id="mList" aria-pressed="false">List</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="segs" id="segs" aria-label="Progress through today's edition"></div>
+  <div class="stage" id="stage"><div class="card"><div class="body"><p class="meta">Loading today's edition…</p></div></div></div>
+  <div class="nav" id="nav">
+    <button class="btn" id="prev" aria-label="Previous story">← Back</button>
+    <p class="hint">Swipe or use ← → keys</p>
+    <button class="btn go" id="next">Next →</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SEC = { top: "--s-top", models: "--s-models", tools: "--s-tools", dev: "--s-dev", money: "--s-money", india: "--s-india" };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cssVar = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+let DATA = null, E = 0, cards = [], pos = 0, mode = "deck", dir = 1;
+const prog = ls("aid-prog") || { read: {}, days: [], xp: 0, quiz: {} };
+const save = () => ls("aid-prog", prog);
+const todayISO = () => new Date().toLocaleDateString("en-CA");
+
+/* ---------- streak + xp ---------- */
+function streak() {
+  const set = new Set(prog.days); let n = 0; const d = new Date();
+  if (!set.has(d.toLocaleDateString("en-CA"))) d.setDate(d.getDate() - 1);
+  while (set.has(d.toLocaleDateString("en-CA"))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function paintStats() {
+  $("#streak span").textContent = streak() + (streak() === 1 ? " day" : " days");
+  $("#xp span").textContent = prog.xp + " XP";
+}
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600); }
+function markRead(id) {
+  if (prog.read[id]) return;
+  prog.read[id] = 1; prog.xp += 10;
+  const t = todayISO(); if (!prog.days.includes(t)) { prog.days.push(t); prog.days = prog.days.slice(-400); toast("Streak: " + streak() + " day" + (streak() === 1 ? "" : "s")); }
+  else toast("+10 XP");
+  save(); paintStats();
+}
+
+/* ---------- generative art: a seeded "signal field" per story ---------- */
+function rng(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+function drawArt(cv, seed, color) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 300, h = cv.clientHeight || 150;
+  cv.width = w * dpr; cv.height = h * dpr; const x = cv.getContext("2d"); x.scale(dpr, dpr);
+  const r = rng(seed);
+  const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#0d1020"); g.addColorStop(1, "#171b36");
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const style = Math.floor(r() * 3);
+  x.lineCap = "round";
+  if (style === 0) {            // flowing waves
+    for (let i = 0; i < 26; i++) {
+      x.beginPath(); const y0 = h * r(), amp = 8 + r() * 34, f = .004 + r() * .02, ph = r() * 9;
+      for (let px = 0; px <= w; px += 6) x.lineTo(px, y0 + Math.sin(px * f + ph) * amp + Math.sin(px * f * 2.7) * amp * .3);
+      x.strokeStyle = color; x.globalAlpha = .12 + r() * .5; x.lineWidth = .8 + r() * 2.2; x.stroke();
+    }
+  } else if (style === 1) {     // neural nodes
+    const pts = Array.from({ length: 34 }, () => [r() * w, r() * h, 1 + r() * 4]);
+    x.strokeStyle = color;
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+      if (d < Math.min(w, h) * .45) { x.globalAlpha = .5 * (1 - d / (Math.min(w, h) * .45)); x.lineWidth = 1; x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[j][0], pts[j][1]); x.stroke(); }
+    }
+    x.fillStyle = color; pts.forEach(p => { x.globalAlpha = .9; x.beginPath(); x.arc(p[0], p[1], p[2], 0, 7); x.fill(); });
+  } else {                      // dot-matrix bars, like a spectrum
+    const cols = Math.floor(w / 12);
+    for (let c = 0; c < cols; c++) {
+      const hgt = (Math.sin(c * .25 + r() * 2) * .5 + .5) * h * (.35 + r() * .6);
+      for (let y = h - 8; y > h - hgt; y -= 12) { x.globalAlpha = .25 + .75 * ((h - y) / h); x.fillStyle = color; x.fillRect(c * 12 + 3, y, 6, 6); }
+    }
+  }
+  x.globalAlpha = 1;
+  const v = x.createLinearGradient(0, h * .45, 0, h); v.addColorStop(0, "rgba(19,23,41,0)"); v.addColorStop(1, "rgba(19,23,41,.9)");
+  x.fillStyle = v; x.fillRect(0, 0, w, h);
+}
+
+/* ---------- data ---------- */
+async function load() {
+  try { const r = await fetch("data/editions.json", { cache: "no-store" }); if (!r.ok) throw 0; DATA = await r.json(); }
+  catch (e) { $("#stage").innerHTML = `<div class="card"><div class="body"><h2>Couldn't load today's edition</h2><p>Reload the page to try again.</p></div></div>`; return; }
+  const sel = $("#edition");
+  sel.innerHTML = DATA.editions.map((e, i) => `<option value="${i}">${esc(new Date(e.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" }))}${i ? "" : " · today"}</option>`).join("");
+  sel.onchange = () => { E = +sel.value; build(); pos = 0; show(); };
+  build(); paintStats();
+  const snap = window.claude?.hot?.data;
+  if (snap && snap.E === E) { pos = Math.min(snap.pos || 0, cards.length - 1); mode = snap.mode || "deck"; }
+  show();
+}
+const ed = () => DATA.editions[E];
+function build() {
+  const e = ed(); cards = [{ kind: "cover" }]; let n = 0;
+  e.sections.forEach(s => s.items.forEach(it => cards.push({ kind: "story", s, it, n: ++n, id: e.date + "|" + it.title })));
+  cards.push({ kind: "done" });
+}
+const stories = () => cards.filter(c => c.kind === "story");
+const readCount = () => stories().filter(c => prog.read[c.id]).length;
+
+/* ---------- render ---------- */
+function show() {
+  $("#mDeck").setAttribute("aria-pressed", mode === "deck"); $("#mList").setAttribute("aria-pressed", mode === "list");
+  $("#nav").style.display = mode === "deck" ? "" : "none";
+  $("#segs").innerHTML = stories().map((c, i) => `<button class="seg ${prog.read[c.id] ? "done" : ""} ${cards[pos] === c ? "on" : ""}" style="--c:var(${SEC[c.s.id] || "--accent"})" data-i="${i + 1}" aria-label="Story ${i + 1}"><span></span></button>`).join("");
+  document.querySelectorAll(".seg").forEach(b => b.onclick = () => go(+b.dataset.i));
+  if (mode === "list") return renderList();
+  const c = cards[pos];
+  $("#prev").disabled = pos === 0;
+  $("#next").textContent = pos === 0 ? "Start reading →" : c.kind === "done" ? "Back to start" : pos === cards.length - 2 ? "Finish ✓" : "Next →";
+  if (c.kind === "cover") renderCover(); else if (c.kind === "done") renderDone(); else renderStory(c);
+  if (c.kind === "story") markRead(c.id), document.querySelectorAll(".seg")[c.n - 1]?.classList.add("done");
+}
+function cardWrap(inner, color) { return `<article class="card ${dir < 0 ? "back" : ""}" style="--c:${color}">${inner}</article>`; }
+
+function renderCover() {
+  const e = ed(), total = stories().length, done = readCount();
+  const mins = Math.max(3, Math.round(stories().reduce((n, c) => n + (c.it.summary + c.it.why).split(" ").length, 0) / 200));
+  $("#stage").innerHTML = cardWrap(`
+    <div class="art"><canvas></canvas><div class="lab"><span class="tag" style="background:var(--accent)">Today's edition</span><span class="tag ghost">${mins} min read</span></div></div>
+    <div class="body">
+      <span class="kicker">${esc(new Date(e.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }))}</span>
+      <h2>${esc(e.lede.split(/(?<=\.)\s/)[0])}</h2>
+      <p>${esc(e.lede.split(/(?<=\.)\s/).slice(1).join(" "))}</p>
+      <div class="secgrid">${e.sections.map(s => {
+        const first = cards.findIndex(c => c.s === s);
+        return `<button class="secbtn" style="--c:var(${SEC[s.id] || "--accent"})" data-i="${first}"><b>${s.items.length}</b><span>${esc(s.title)}</span></button>`; }).join("")}</div>
+      <p class="meta">${done ? `${done} of ${total} read so far. Keep going.` : `${total} stories. Read them all for ${total * 10} XP and keep your streak alive.`}</p>
+    </div>`, cssVar("--accent"));
+  drawArt($("#stage canvas"), e.date + "cover", cssVar("--accent"));
+  document.querySelectorAll(".secbtn").forEach(b => b.onclick = () => go(+b.dataset.i));
+}
+
+function renderStory(c) {
+  const col = cssVar(SEC[c.s.id] || "--accent"), it = c.it, total = stories().length;
+  $("#stage").innerHTML = cardWrap(`
+    <div class="art"><canvas></canvas><span class="num">${String(c.n).padStart(2, "0")}/${total}</span>
+      <div class="lab"><span class="tag">${esc(c.s.title)}</span>${it.tag ? `<span class="tag ghost">${esc(it.tag)}</span>` : ""}</div></div>
+    <div class="body">
+      <h2>${esc(it.title)}</h2>
+      <p>${esc(it.summary)}</p>
+      ${it.why ? `<div class="why"><b>Why it matters</b>${esc(it.why)}</div>` : ""}
+      <div class="row">
+        <a class="src" href="${esc(it.url)}" target="_blank" rel="noopener">Source: ${esc(it.source)} ↗</a>
+        <button class="btn" id="ex" hidden>Explain simply</button>
+      </div>
+    </div>`, col);
+  drawArt($("#stage canvas"), it.title, col);
+  wireExplain(c);
+}
+
+async function wireExplain(c) {
+  const s = await getSample(); const b = $("#ex"); if (!s || !b || cards[pos] !== c) return;
+  b.hidden = false;
+  b.onclick = async () => {
+    let box = $(".explain"); if (box) { box.remove(); b.textContent = "Explain simply"; return; }
+    box = document.createElement("div"); box.className = "explain"; box.textContent = "Thinking…";
+    $(".card .body").appendChild(box); b.disabled = true;
+    try {
+      await s(`You explain AI news to a backend developer (Java/Spring) in plain English.\n\nStory: ${c.it.title}\n${c.it.summary}\nWhy it matters: ${c.it.why}\n\nIn under 110 words: say what this means in simple terms, define any jargon, and give one concrete thing a developer could try or watch for. No headings, no preamble.`,
+        { modelTier: "quick", onText: ({ text }) => { box.textContent = text; } });
+      b.textContent = "Hide explanation";
+    } catch (e) { box.textContent = e?.code === "rate_limited" ? "Too many requests right now. Try again in a minute." : "Couldn't get an explanation right now."; }
+    finally { b.disabled = false; }
+  };
+}
+
+function renderDone() {
+  const total = stories().length, done = readCount(), tools = stories().filter(c => c.s.id === "tools").length;
+  const qkey = ed().date;
+  $("#stage").innerHTML = cardWrap(`
+    <div class="art"><canvas></canvas><div class="lab"><span class="tag" style="background:var(--s-dev)">${done === total ? "All caught up" : "Almost there"}</span></div></div>
+    <div class="body done">
+      <h2>${done === total ? "You're caught up on AI today." : `${total - done} stories left to read.`}</h2>
+      <div class="big">
+        <div><b>${done}/${total}</b><span>stories read</span></div>
+        <div><b>${streak()}</b><span>day streak</span></div>
+        <div><b>${tools}</b><span>new tools to try</span></div>
+      </div>
+      <div id="quiz"></div>
+      <p class="meta">The next edition arrives tomorrow by 10:00 IST.</p>
+    </div>`, cssVar("--s-dev"));
+  drawArt($("#stage canvas"), qkey + "done", cssVar("--s-dev"));
+  setupQuiz(qkey);
+}
+
+/* ---------- quiz: 3 quick questions from today's stories, made by Claude ---------- */
+async function setupQuiz(key) {
+  const box = $("#quiz"); const s = await getSample(); if (!s || !box) return;
+  const saved = prog.quiz[key];
+  if (saved?.qs) return renderQuiz(saved.qs, key);
+  box.innerHTML = `<div class="q"><h3>Quick check: 3 questions, +20 XP each</h3><p class="ex">See how much stuck from today's edition.</p><button class="btn go" id="mkq">Start the quiz</button></div>`;
+  $("#mkq").onclick = async () => {
+    $("#mkq").disabled = true; $("#mkq").textContent = "Writing your questions…";
+    const brief = stories().map(c => `- ${c.it.title}: ${c.it.summary}`).join("\n");
+    try {
+      const qs = await s.json(`Write 3 multiple-choice questions testing recall of these AI news stories. Each has 4 short options, exactly one correct, based only on the text below. Return JSON: [{"q":string,"options":[string,string,string,string],"answer":0-3,"explain":string (one sentence)}].\n\n${brief}`, { modelTier: "quick" });
+      if (!Array.isArray(qs) || !qs.length) throw 0;
+      prog.quiz[key] = { qs: qs.slice(0, 3), picked: {} }; save(); renderQuiz(prog.quiz[key].qs, key);
+    } catch (e) { $("#mkq").disabled = false; $("#mkq").textContent = "Couldn't make the quiz. Try again"; }
+  };
+}
+function renderQuiz(qs, key) {
+  const st = prog.quiz[key]; const box = $("#quiz");
+  const score = qs.filter((q, i) => st.picked[i] === q.answer).length, answered = Object.keys(st.picked).length;
+  box.innerHTML = qs.map((q, i) => {
+    const p = st.picked[i];
+    return `<div class="q"><h3>${i + 1}. ${esc(q.q)}</h3>${q.options.map((o, j) =>
+      `<button class="opt ${p !== undefined && j === q.answer ? "right" : ""} ${p === j && j !== q.answer ? "wrong" : ""}" data-q="${i}" data-o="${j}" ${p !== undefined ? "disabled" : ""}>${esc(o)}</button>`).join("")}
+      ${p !== undefined ? `<p class="ex">${esc(q.explain || "")}</p>` : ""}</div>`;
+  }).join("") + (answered === qs.length ? `<p class="meta">Quiz score: ${score}/${qs.length}</p>` : "");
+  box.style.display = "grid"; box.style.gap = "10px";
+  box.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+    const i = +b.dataset.q, o = +b.dataset.o; st.picked[i] = o;
+    if (o === qs[i].answer) { prog.xp += 20; toast("Correct! +20 XP"); } else toast("Not quite");
+    save(); paintStats(); renderQuiz(qs, key);
+  });
+}
+
+function renderList() {
+  $("#stage").innerHTML = `<div class="list">${stories().map(c => `
+    <button class="li ${prog.read[c.id] ? "read" : ""}" style="--c:var(${SEC[c.s.id] || "--accent"})" data-i="${cards.indexOf(c)}">
+      <canvas></canvas><span><h3>${esc(c.it.title)}</h3><span class="meta">${esc(c.s.title)}${prog.read[c.id] ? " · read" : ""}</span></span>
+    </button>`).join("")}</div>`;
+  document.querySelectorAll(".li").forEach(b => {
+    const c = cards[+b.dataset.i]; drawArt(b.querySelector("canvas"), c.it.title, cssVar(SEC[c.s.id] || "--accent"));
+    b.onclick = () => { mode = "deck"; go(+b.dataset.i); };
+  });
+}
+
+/* ---------- navigation ---------- */
+function go(i) { if (i < 0 || i >= cards.length) return; dir = i >= pos ? 1 : -1; pos = i; show(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+$("#next").onclick = () => go(cards[pos].kind === "done" ? 0 : pos + 1);
+$("#prev").onclick = () => go(pos - 1);
+$("#mDeck").onclick = () => { mode = "deck"; show(); };
+$("#mList").onclick = () => { mode = "list"; show(); };
+document.addEventListener("keydown", e => {
+  if (mode !== "deck" || e.target.closest("select,input,textarea")) return;
+  if (e.key === "ArrowRight") go(pos + 1); if (e.key === "ArrowLeft") go(pos - 1);
+});
+let sx = null, sy = null;
+$("#stage").addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
+$("#stage").addEventListener("pointerup", e => {
+  if (sx === null || mode !== "deck") return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(pos + (dx < 0 ? 1 : -1));
+});
+window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz = setTimeout(show, 200); });
+
+let sp = null;
+function getSample() { if (!sp) sp = window.claude?.use ? window.claude.use("sample").catch(() => null) : Promise.resolve(null); return sp; }
+
+window.claude?.hot?.snapshot?.(() => ({ E, pos, mode }));
+load();
+</script>
+</body>
+</html>
+
+
+</body></html>
